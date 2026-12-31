@@ -1,56 +1,100 @@
-# TalkSenior
 # 🧑‍🎓 TalkSenior – Peer Mentorship Platform for Students
-
-> A full-stack web platform connecting 2400+ students at IGDTUW for academic mentorship and peer guidance.
-
+ 
+> A full-stack web platform for academic mentorship and peer guidance among IGDTUW students.
+ 
 ---
-
-
+ 
 ## 🚀 Features
-
-- 🔍 **Mentor Recommendation Algorithm**  
-  Recommends top 3 mentors based on shared interests and a mock feedback scoring system.
-
+ 
+- 🔍 **AI-Based Mentor Recommendations**  
+  Search a topic (e.g., DSA) and get up to 3 users whose skills best match it.
+ 
+- 🤝 **Everyone Can Guide**  
+  No fixed junior or senior roles. Any user can list the topics they can help with.
+ 
 - 💬 **Real-Time Messaging**  
-  Chat built with Socket.io achieving under 100ms latency in local tests.
-
+  One-to-one and group conversations built with Socket.io.
+ 
 - 🔐 **Secure Authentication**  
-  Login & registration system using sessions and role-based access (mentee/mentor).
-
-- 📊 **Personal Dashboards**  
-  Separate views for mentors and mentees with profile and conversation history.
-
+  User registration and login with hashed passwords (bcrypt).
+ 
 ---
-
+ 
 ## 🛠️ Tech Stack
-
-- **Frontend:** HTML, CSS, JavaScript, EJS, Bootstrap  
+ 
+- **Frontend:** React  
 - **Backend:** Node.js, Express.js  
 - **Database:** MongoDB, Mongoose  
-- **Others:** Socket.io, Session Management
-
+- **AI Service:** Python, FastAPI, TensorFlow/Keras, Sentence Transformers  
+- **Real-Time:** Socket.io
+ 
 ---
-
+ 
 ## 📸 Screenshots
-
-| Home Page | Chat Interface | 
+ 
+| Home Page | Chat Interface |
 |-----------|----------------|
-| ![image](https://github.com/user-attachments/assets/d8a5f4ce-c026-48e2-8dd1-3ac33ac9df0f) | ![image](https://github.com/user-attachments/assets/cbcdb527-5149-435d-87b6-6981a4aa773d) | 
-
+| ![image](https://github.com/user-attachments/assets/d8a5f4ce-c026-48e2-8dd1-3ac33ac9df0f) | ![image](https://github.com/user-attachments/assets/cbcdb527-5149-435d-87b6-6981a4aa773d) |
+ 
 ---
-
-## 🧠 Matching Algorithm Overview
-
-- Users select interests (e.g., Web Dev, DSA, AI)
-- System checks for interest overlap + pre-defined mentor feedback scores
-- Returns top 3 matched mentors using simple scoring logic
-
+ 
+## 🧠 How the Recommendation Works
+ 
+```
+Search "dsa" → Node.js backend → Python AI service → Top 3 users
+```
+ 
+1. Common short forms are expanded (`dsa` → `data structures and algorithms`).
+2. `all-MiniLM-L6-v2` converts the search and each `canGuide` skill into embeddings.
+3. A trained neural network (ANN) scores how related they are, from 0 to 1.
+4. A user's score is their best-matching skill. Exact matches score 1.
+5. Up to 3 users above the minimum score are returned.
+ 
+### Model Results
+ 
+Tested on 54 synthetic topic pairs:
+ 
+| Model | Accuracy | F1 Score |
+|-------|----------|----------|
+| ANN | 75.9% | 0.755 |
+| Cosine similarity (baseline) | 70.4% | 0.724 |
+ 
+**Limitations:** the training data is synthetic, and the test uses the same topic words as training. Real-world performance has not been measured yet.
+ 
 ---
-
-## 🧪 Testing & Feedback
-
-- 🧪 Pilot-tested with 10+ IGDTUW students
-- 🔄 Feedback loop simulated using mock rating data and sorting mechanism
-
+ 
+## ⚙️ Run Locally
+ 
+Create your `.env` file with your database URL and secret keys first.
+ 
+**1. AI service** (Windows)
+ 
+```bash
+cd ai-service
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app:app --port 8000
+```
+ 
+**2. Backend** (new terminal, project root)
+ 
+```bash
+npm install
+node backend/server.js
+```
+ 
+**3. Frontend** (new terminal)
+ 
+```bash
+cd talksenior
+npm install
+npm run dev
+```
+ 
 ---
-
+ 
+## 🔮 Future Improvements
+ 
+- Train on real user clicks and feedback
+- Add more topics to the training data
