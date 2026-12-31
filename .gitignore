@@ -1,1 +1,6 @@
 .env
+.env
+**/.env
+node_modules/
+ai-service/venv/
+__pycache__/

@@ -17,7 +17,6 @@ const topicSynonyms = {
   iot: ["internet of things", "hardware", "sensors"],
 };
 
-
 const allUsers = asyncHandler(async (req, res) => {
   console.log("🔍 Backend Received Search Query:", req.query.search);
   console.log("🛠 Authenticated User:", req.user);
@@ -92,7 +91,7 @@ const authUser = asyncHandler(async (req, res) => {
         throw new Error("Invalid Email or Password");
       }
 });
-
+/*
 const getRecommendedSeniors = asyncHandler(async (req, res) => {
   const { year, topic } = req.query;
 
@@ -134,6 +133,38 @@ const getRecommendedSeniors = asyncHandler(async (req, res) => {
     res.status(500).json({ message: "Error fetching seniors" });
   }
 });
+*/
+const getRecommendedSeniors = asyncHandler(async (req, res) => {
+  const { year, topic } = req.query;
 
+  if (!year || !topic) {
+    return res.status(400).json({ message: "Please provide year and topic" });
+  }
+
+  try {
+    const users = await User.find(
+      { canGuide: { $ne: [] }, _id: { $ne: req.user?._id } },
+      "name email branch year pic canGuide"
+    ).lean();
+
+    const response = await fetch("http://127.0.0.1:8000/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: topic,
+        users: users.map((u) => ({ id: String(u._id), canGuide: u.canGuide })),
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error(`AI service: ${response.status}`);
+
+    const ranked = await response.json();
+    const byId = new Map(users.map((u) => [String(u._id), u]));
+    res.json(ranked.map((r) => ({ ...byId.get(r.id), score: r.score })));
+  } catch (error) {
+    console.error("Search Error:", error);
+    res.status(500).json({ message: "Error fetching seniors" });
+  }
+});
 
 module.exports={registeredUser,authUser,allUsers,getRecommendedSeniors};
